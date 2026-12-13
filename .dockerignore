@@ -1,8 +1,6 @@
 node_modules
+out
+coverage
+*.tgz
 .git
 .github
-*.tgz
-coverage
-.gitignore
-.env
-.env.*

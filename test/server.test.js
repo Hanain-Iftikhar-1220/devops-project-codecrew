@@ -1,4 +1,3 @@
-// test/server.test.js
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -12,7 +11,6 @@ let server, base;
 before(async () => {
   const siteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'));
   fs.writeFileSync(path.join(siteDir, 'hello.html'), '<h1>Hello</h1>');
-
   server = start({ port: 0, siteDir, appEnv: 'test' });
   await once(server, 'listening');
   base = `http://localhost:${server.address().port}`;
@@ -52,4 +50,3 @@ test('only .html files are served', async () => {
   const res = await fetch(`${base}/package.json`);
   assert.strictEqual(res.status, 404);
 });
-
