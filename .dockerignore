@@ -1,0 +1,8 @@
+node_modules
+.git
+.github
+*.tgz
+coverage
+.gitignore
+.env
+.env.*
