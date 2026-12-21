@@ -102,7 +102,26 @@ function shutdown(server, signal, counter) {
   });
 }
 
-module.exports = { createServer, start, shutdown };
+function startService(config, counter) {
+  // Fail fast: no database at start-up means exit 1, not a half-working app.
+  return Promise.resolve(counter && counter.init()).then(
+    () => {
+      const server = start(config, counter);
+      process.on('SIGTERM', () => shutdown(server, 'SIGTERM', counter));
+      process.on('SIGINT', () => shutdown(server, 'SIGINT', counter));
+      return server;
+    },
+    (err) => {
+      // "localhost" means two addresses (::1 and 127.0.0.1), so a refusal
+      // arrives as one AggregateError holding an error for each.
+      const why = err.errors ? err.errors.map((e) => e.message).join(', ') : err.message;
+      console.error(`cannot reach the database: ${why}`);
+      process.exit(1);
+    }
+  );
+}
+
+module.exports = { createServer, start, shutdown, startService };
 
 if (require.main === module) {
   let config;
@@ -120,19 +139,5 @@ if (require.main === module) {
     counter = visitCounter(new Pool({ connectionString: config.dbUrl }));
   }
 
-  // Fail fast: no database at start-up means exit 1, not a half-working app.
-  Promise.resolve(counter && counter.init()).then(
-    () => {
-      const server = start(config, counter);
-      process.on('SIGTERM', () => shutdown(server, 'SIGTERM', counter));
-      process.on('SIGINT', () => shutdown(server, 'SIGINT', counter));
-    },
-    (err) => {
-      // "localhost" means two addresses (::1 and 127.0.0.1), so a refusal
-      // arrives as one AggregateError holding an error for each.
-      const why = err.errors ? err.errors.map((e) => e.message).join(', ') : err.message;
-      console.error(`cannot reach the database: ${why}`);
-      process.exit(1);
-    }
-  );
+  startService(config, counter);
 }
