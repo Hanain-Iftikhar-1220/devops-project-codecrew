@@ -139,5 +139,5 @@ if (require.main === module) {
     counter = visitCounter(new Pool({ connectionString: config.dbUrl }));
   }
 
-  startService(config, counter);
+  void startService(config, counter);
 }
