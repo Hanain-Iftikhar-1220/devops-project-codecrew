@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: codecrew-app
+  labels:
+    app: codecrew-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: codecrew-app
+  template:
+    metadata:
+      labels:
+        app: codecrew-app
+    spec:
+      containers:
+        - name: codecrew-app
+          image: devops-project-codecrew-app:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
